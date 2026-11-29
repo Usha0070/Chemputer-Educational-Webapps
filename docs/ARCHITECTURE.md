@@ -317,7 +317,7 @@ Every simulation page follows the same order:
   - each chapter also has `/ssc/<chapter>/mcq/` with all its questions (good for "… MCQ" searches)
   - without JavaScript the answers sit behind "উত্তর দেখো"
 - **Usage statistics:** Vercel Web Analytics (cookieless page views), only in Vercel builds.
-- **Offline (PWA):** visited chapters keep working without data; installable to the home screen.
+- **Offline (PWA):** a service worker (`public/sw.js`, version-stamped at build by `scripts/service-worker.mjs`) keeps every page a student opens, with the scripts, styles and fonts it needs, so it opens again without data; pages are network-first, so online visits always get the latest. Chapter pages have an "অফলাইনের জন্য সেভ করো" button that stores the whole chapter (simulations and MCQs) in one go. An unsaved page opened offline shows `/offline/`, which lists what is saved. Each deploy's worker clears out assets no saved page needs. Installable to the home screen.
 - **Accessibility:** WCAG 2.2 AA, full keyboard use, reduced-motion support, and screen-reader descriptions of what the simulation is showing.
 - **Language:** all UI strings in one Bangla file, so an **English-version** site (NCTB publishes English-version books) can be added later at `/en/…`.
 
