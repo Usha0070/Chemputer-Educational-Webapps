@@ -1,0 +1,98 @@
+---
+// MCQ revision hub: progress per chapter, the questions answered wrong, and timed model tests across chapters.
+// The page lists every chapter's MCQ page (works without JavaScript); the interactive part is a React island
+// (src/revision/Revision.tsx) that reads the whole question bank from the JSON below.
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import Base from '@/layouts/Base.astro';
+import Revision from '@/revision/Revision';
+import type { Bank } from '@/revision/bank';
+import { bn, bnPad } from '@/chem/format';
+import { chapterHue, chapterMcqUrl, getChapters, getMcqs, getSims, mcqId, MCQ_HUB_URL, simUrl, simsIn } from '@/lib/content';
+import { breadcrumbGraph } from '@/lib/seo';
+
+const [chapters, sims, mcqs] = await Promise.all([getChapters(), getSims(), getMcqs()]);
+const bank: Bank = { chapters: [], questions: [] };
+for (const chapter of chapters) {
+  const sets = simsIn(chapter, sims).filter((s) => mcqs.has(s.id));
+  if (!sets.length) continue;
+  bank.chapters.push({ n: chapter.data.number, title: chapter.data.titleBn, url: chapterMcqUrl(chapter) });
+  for (const sim of sets) {
+    for (const item of mcqs.get(sim.id)!) {
+      bank.questions.push({
+        id: mcqId(sim.id, item),
+        c: chapter.data.number,
+        sim: sim.data.title,
+        simUrl: simUrl(sim),
+        ...(item.stem ? { stem: item.stem } : {}),
+        q: item.q,
+        ...(item.statements ? { st: item.statements } : {}),
+        o: item.options,
+        a: item.answer,
+        why: item.why,
+      });
+    }
+  }
+}
+const ids = new Set(bank.questions.map((q) => q.id));
+if (ids.size !== bank.questions.length) throw new Error('Two MCQ questions in one simulation have the same text.');
+const counts = new Map(bank.chapters.map((c) => [c.n, bank.questions.filter((q) => q.c === c.n).length]));
+const chapterOf = new Map(chapters.map((c) => [c.data.number, c]));
+---
+
+<Base
+  title="SSC রসায়ন MCQ রিভিশন ও মডেল টেস্ট | Chemistry MCQ model test"
+  description={`নবম-দশম শ্রেণির রসায়নের ${bn(bank.questions.length)}টি MCQ থেকে সময় ধরে মডেল টেস্ট দাও, ভুল প্রশ্নগুলো আবার অনুশীলন করো, আর প্রতিটি অধ্যায়ে তোমার অগ্রগতি দেখো।`}
+  jsonLd={breadcrumbGraph([{ label: 'হোম', href: '/' }, { label: 'নবম-দশম শ্রেণি', href: '/ssc/' }, { label: 'MCQ রিভিশন' }], MCQ_HUB_URL)}
+>
+  <div class="container-page pt-8 sm:pt-12">
+    <Breadcrumbs items={[{ label: 'হোম', href: '/' }, { label: 'নবম-দশম শ্রেণি', href: '/ssc/' }, { label: 'MCQ রিভিশন' }]} />
+    <p class="brand-bar label-en text-[10px]">SSC Chemistry · MCQ revision</p>
+    <h1 class="mt-4 text-3xl font-bold sm:text-4xl">MCQ রিভিশন ও মডেল টেস্ট</h1>
+    <p lang="en" class="mt-2 text-sm font-medium text-muted">
+      SSC chemistry (Class 9–10) MCQ model tests with a timer, and revision of the questions you got wrong.
+    </p>
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-ink/85">
+      {bn(bank.questions.length)}টি প্রশ্ন, {bn(bank.chapters.length)}টি অধ্যায়। যেখানেই উত্তর দাও (অধ্যায়ের MCQ পাতা, রিভিশন বা মডেল
+      টেস্ট), ফলাফল এই ফোনে জমা থাকে: কোন অধ্যায়ে কতটা হলো আর কোন প্রশ্নগুলো ভুল হয়েছিল।
+    </p>
+
+    <script type="application/json" id="mcq-bank" set:html={JSON.stringify(bank).replace(/</g, '\\u003c')} />
+    <div class="mt-8">
+      <Revision client:only="react">
+        <p slot="fallback" class="text-sm text-muted">
+          রিভিশন চালু হচ্ছে…
+        </p>
+      </Revision>
+    </div>
+
+    <section class="chapter-mcq mt-14" aria-labelledby="chapter-mcq-heading">
+      <h2 id="chapter-mcq-heading" class="text-xl font-bold">
+        অধ্যায় ধরে অনুশীলন
+      </h2>
+      <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+        {bank.chapters.map((c) => (
+          <li>
+            <a
+              href={c.url}
+              class="panel flex min-h-[52px] items-center gap-3 px-4 py-2 hover:border-brand/70"
+              style={`--c: ${chapterHue(chapterOf.get(c.n)!)}`}
+            >
+              <span class="font-mono text-sm text-muted">{bnPad(c.n)}</span>
+              <span class="flex-1 font-semibold">{c.title}</span>
+              <span class="text-xs text-muted">{bn(counts.get(c.n) ?? 0)}টি প্রশ্ন</span>
+              <Icon name="arrowRight" class="tint-text h-4 w-4" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* during a model test, only the test: no chapter pages (with their answers) a tap away */
+  :global(body:has([data-revision='exam'])) .chapter-mcq {
+    display: none;
+  }
+</style>

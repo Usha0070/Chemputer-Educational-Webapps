@@ -2,6 +2,7 @@
 // or wrong, the right answer and the reason appear, and when every question is answered the score is shown and the
 // best score is remembered on this device (localStorage, key chemputer:mcq:<simulation id>).
 import { bn } from '@/chem/format';
+import { recordAnswer } from '@/lib/mcq-log';
 
 const KEY = 'chemputer:mcq:';
 
@@ -82,6 +83,7 @@ function mount(root: HTMLElement) {
         }
         answered++;
         if (right) correct++;
+        if (item.dataset.qid) recordAnswer(item.dataset.qid, right);
         if (answered === total) {
           const best = readBest(id);
           if (best === null || correct > best) writeBest(id, correct);

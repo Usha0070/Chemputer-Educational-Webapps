@@ -1,9 +1,10 @@
 ---
 // Board-style MCQ practice. Without JavaScript every question still shows its answer behind "উত্তর দেখো" (and the
 // answers are in the HTML for search engines). With src/scripts/mcq.ts the options become buttons: one try per
-// question, the right answer and the reason appear at once, and the best score is remembered on this device.
+// question, the right answer and the reason appear at once, and the best score is remembered on this device; every
+// answer also goes into the device's answer log (src/lib/mcq-log.ts) for the revision page.
 import { bn } from '@/chem/format';
-import type { McqQuestion } from '@/lib/content';
+import { mcqId, type McqQuestion } from '@/lib/content';
 
 interface Props {
   questions: McqQuestion[];
@@ -27,7 +28,7 @@ const ROMAN = ['i', 'ii', 'iii'];
   <p class="text-sm text-muted">{bn(questions.length)}টি প্রশ্ন · একটি উত্তর বেছে নাও, সাথে সাথে ব্যাখ্যা দেখো।</p>
   <ol class="mt-4 space-y-4">
     {questions.map((item, i) => (
-      <li class="mcq-q panel panel-pad" data-answer={item.answer}>
+      <li class="mcq-q panel panel-pad" data-answer={item.answer} data-qid={mcqId(quizKey, item)}>
         {item.stem && (
           <p class="mb-3 rounded-xl border border-line bg-raised/60 px-3 py-2 text-[15px] leading-relaxed">
             <span class="font-semibold text-gold">উদ্দীপক: </span>
