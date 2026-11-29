@@ -17,7 +17,7 @@ Each chapter's "এ অধ্যায় পাঠ শেষে আমরা" l
 4. **Curriculum is data.** Book editions change, so simulations map to *topics* and a curriculum file maps topics to chapters and page numbers.
 5. **Fast on a ৳10,000 phone on mobile data.** Static HTML, JavaScript only where there is interaction, offline after the first visit.
 6. **Bangla-native.** Bangla UI and digits, proper chemical typography (H₂SO₄, 3d⁵, ⇌), English terms alongside Bangla where students need both.
-7. **Scope.** Simulations, animations, virtual labs and step-by-step solvers. No MCQ banks or note dumps (these were removed on purpose).
+7. **Scope.** Simulations, animations, virtual labs and step-by-step solvers, each with board-style MCQ practice tied to it (`src/content/mcq/`), plus an MCQ revision hub at `/ssc/mcq/`. No note dumps.
 
 ---
 
@@ -316,8 +316,9 @@ Every simulation page follows the same order:
   - best score remembered on the device
   - each chapter also has `/ssc/<chapter>/mcq/` with all its questions (good for "… MCQ" searches)
   - without JavaScript the answers sit behind "উত্তর দেখো"
+- **MCQ revision (`/ssc/mcq/`, `src/revision/`):** every answer (chapter MCQ pages, revision, model tests) goes into an answer log on the device (`src/lib/mcq-log.ts`, keyed by `mcqId`: simulation + hash of the question text). The hub shows progress per chapter, brings back the questions whose latest answer was wrong one at a time until answered right, and runs model tests (chosen chapters, 10/25/50 questions, 1 minute per question like the board paper; untried and wrong questions are picked first; answers can be changed until submitting; a test in progress survives a reload; full review afterwards). No account; nothing leaves the device.
 - **Usage statistics:** Vercel Web Analytics (cookieless page views), only in Vercel builds.
-- **Offline (PWA):** visited chapters keep working without data; installable to the home screen.
+- **Offline (PWA):** a service worker (`public/sw.js`, version-stamped at build by `scripts/service-worker.mjs`) keeps every page a student opens, with the scripts, styles and fonts it needs, so it opens again without data; pages are network-first, so online visits always get the latest. Chapter pages have an "অফলাইনের জন্য সেভ করো" button that stores the whole chapter (simulations and MCQs) in one go. An unsaved page opened offline shows `/offline/`, which lists what is saved. Each deploy's worker clears out assets no saved page needs. Installable to the home screen.
 - **Accessibility:** WCAG 2.2 AA, full keyboard use, reduced-motion support, and screen-reader descriptions of what the simulation is showing.
 - **Language:** all UI strings in one Bangla file, so an **English-version** site (NCTB publishes English-version books) can be added later at `/en/…`.
 

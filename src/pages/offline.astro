@@ -1,0 +1,37 @@
+---
+// Shown by the service worker (public/sw.js) when a page is opened without internet and was never saved.
+import Icon from '@/components/Icon.astro';
+import MolecularMotif from '@/components/MolecularMotif.astro';
+import Base from '@/layouts/Base.astro';
+import { breadcrumbGraph } from '@/lib/seo';
+---
+
+<Base
+  title="ইন্টারনেট সংযোগ নেই"
+  description="এই পাতাটি ফোনে সেভ করা নেই, তাই ইন্টারনেট ছাড়া খোলা যাচ্ছে না। আগে দেখা বা সেভ করা পাতাগুলো নিচে আছে।"
+  jsonLd={breadcrumbGraph([{ label: 'হোম', href: '/' }, { label: 'অফলাইন' }], '/offline/')}
+  noindex
+>
+  <section class="relative overflow-hidden">
+    <MolecularMotif variant="compact" class="pointer-events-none absolute inset-0 h-full w-full opacity-30" />
+    <div class="container-page relative py-14 sm:py-20">
+      <span class="icon-tile h-14 w-14 bg-brand/15 text-gold ring-brand/40">
+        <Icon name="wifiOff" class="h-7 w-7" />
+      </span>
+      <h1 class="mt-5 text-2xl font-bold sm:text-3xl">ইন্টারনেট সংযোগ নেই</h1>
+      <p class="mt-3 max-w-xl text-muted">
+        এই পাতাটি এখনো ফোনে সেভ করা নেই। সংযোগ ফিরলে আবার চেষ্টা করো। যেসব পাতা আগে খুলেছ বা অধ্যায়ের পাতা থেকে "অফলাইনের জন্য সেভ করো"
+        চেপে রেখেছ, সেগুলো এখনই খুলবে।
+      </p>
+      <button type="button" class="btn-primary mt-6 px-6" data-offline-retry>
+        <Icon name="rotate" class="h-4 w-4" /> আবার চেষ্টা করো
+      </button>
+
+      <h2 class="mt-12 mb-4 text-xl font-bold">ফোনে সেভ করা পাতা</h2>
+      <p data-offline-empty class="text-sm text-muted">
+        এখনো কোনো পাতা সেভ করা নেই।
+      </p>
+      <ul data-offline-list class="grid gap-2 sm:grid-cols-2"></ul>
+    </div>
+  </section>
+</Base>

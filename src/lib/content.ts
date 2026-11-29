@@ -80,3 +80,14 @@ export function getMcqs(): Promise<Map<string, McqQuestion[]>> {
 }
 
 export const chapterMcqUrl = (c: Chapter): string => `${chapterUrl(c)}mcq/`;
+export const MCQ_HUB_URL = '/ssc/mcq/';
+
+/**
+ * A question's id on this device's answer log: the simulation plus a hash of the question's text. Editing a question's
+ * text makes it a new question (its old answers no longer count), which is what a changed question should do.
+ */
+export function mcqId(simId: string, q: Pick<McqQuestion, 'stem' | 'q'>): string {
+  let h = 2166136261;
+  for (const ch of `${q.stem ?? ''}|${q.q}`) h = Math.imul(h ^ ch.codePointAt(0)!, 16777619) >>> 0;
+  return `${simId}:${h.toString(36)}`;
+}

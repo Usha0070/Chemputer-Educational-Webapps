@@ -424,6 +424,16 @@ html[data-bg='dim'] .bg3d[data-live='true'] {
   background: var(--block-p);
   color: var(--bg);
 }
+/* model test: chosen, not graded until the test is submitted */
+.mcq-option[data-state='chosen'] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+.mcq-option[data-state='chosen'] .mcq-letter {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
 .mcq-option[data-state='wrong'] {
   border-color: var(--danger);
   background: color-mix(in oklab, var(--danger) 12%, transparent);

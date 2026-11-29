@@ -1,0 +1,34 @@
+---
+// "Save this chapter for offline" (filled in by src/scripts/offline.ts; hidden where offline support is unavailable).
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  /** every page to save: the chapter page, its simulations and its MCQ page */
+  paths: string[];
+}
+const { paths } = Astro.props;
+---
+
+<div data-offline-save={JSON.stringify(paths)} data-state="idle" class="offline-save" hidden>
+  <button type="button" class="btn-secondary min-h-[44px] px-4">
+    <Icon name="download" class="tint-text h-4 w-4 icon-idle" />
+    <Icon name="check" class="h-4 w-4 text-block-p icon-saved" />
+    <span data-label>অফলাইনের জন্য সেভ করো</span>
+  </button>
+  <p data-status role="status" class="mt-1 text-xs text-muted"></p>
+</div>
+
+<style>
+  /* the icons are rendered by <Icon>, outside this component's scope */
+  .offline-save :global(.icon-saved),
+  .offline-save[data-state='saved'] :global(.icon-idle) {
+    display: none;
+  }
+  .offline-save[data-state='saved'] :global(.icon-saved) {
+    display: inline;
+  }
+  .offline-save[data-state='saving'] button {
+    cursor: progress;
+    opacity: 0.85;
+  }
+</style>

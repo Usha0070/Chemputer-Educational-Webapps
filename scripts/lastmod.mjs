@@ -2,7 +2,7 @@
 // commit touching them). Without that history it falls back to the `added` date: no git, or a shallow clone
 // (Vercel, CI) where a file untouched in the fetched commits only shows the cut-off commit, which is not its date.
 // Chapter pages take their newest simulation (or the curriculum file); a chapter's MCQ page its newest question file;
-// home, /ssc/ and /sims/ the newest of all.
+// the MCQ revision hub its newest question file or revision code; home, /ssc/ and /sims/ the newest of all.
 // No date is ever later than today.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -64,6 +64,7 @@ export function lastmodResolver() {
     byPath.set(`/ssc/${id}/`, later(byChapter.get(id), curriculum));
     if (mcqByChapter.has(id)) byPath.set(`/ssc/${id}/mcq/`, mcqByChapter.get(id));
   }
+  byPath.set('/ssc/mcq/', clamp(gitDate([MCQ, 'src/revision', 'src/pages/ssc/mcq']) ?? today));
   newest = later(newest, curriculum);
   for (const p of ['/', '/ssc/', '/sims/']) byPath.set(p, newest);
 
